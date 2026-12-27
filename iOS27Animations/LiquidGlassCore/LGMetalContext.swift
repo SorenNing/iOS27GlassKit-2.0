@@ -174,7 +174,7 @@ final class LGTextureCapturer {
     static func isOurGlassView(_ view: UIView) -> Bool {
         if view is LGGlassSurface || view is LGTabBar { return true }
         let clsName = NSStringFromClass(type(of: view))
-                    || clsName.contains("L3GlassPlatterView")
+        return clsName.contains("L3GlassPlatterView")
             || clsName.contains("LGLiquidAlertGlassHost")
             || clsName.contains("I27EMMenuGlassPlatterView")
             || clsName.contains("LiquidAlertGlassView")

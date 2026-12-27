@@ -502,8 +502,8 @@ final class LGRendererBridge {
             let mat: LGMaterial = (matRaw == LGMaterial.clear.rawValue) ? .clear : .regular
             recipe = LGRecipeBuilder.make(material: mat, side: morphSides?.x ?? shortSide, dark: resolvedDark, pixelRatio: safeScale)
             if let sides = morphSides, sides.z > 0 {
-                let source = LGRecipeBuilder.make(material: srcMaterial, side: sides.y,
-                    dark: srcMode == 0 ? isDark : srcMode == 2, pixelRatio: safeScale)
+                let source = LGRecipeBuilder.make(material: mat, side: sides.y,
+                    dark: resolvedDark, pixelRatio: safeScale)
                 recipe = LGRecipeBuilder.mix(recipe, source, t: lgClamp(sides.z))
             }
             if opticalGains != SIMD3<Float>(repeating: 1) {

@@ -3,6 +3,23 @@ import QuartzCore
 import Metal
 import ObjectiveC.runtime
 
+// Only animate a glass surface owned directly by the tapped button.
+@MainActor
+private func lgMenuSource(for leaf: UIView) -> (UIView, UIView)? {
+    var current: UIView? = leaf
+    for _ in 0..<10 {
+        guard let view = current, !(view is UIWindow), view.window != nil else { break }
+        if let button = view as? UIButton {
+            guard let pill = button.subviews.first(where: {
+                $0 is LGGlassSurface && !$0.isHidden && !$0.bounds.isEmpty
+            }) else { return nil }
+            return (button, pill)
+        }
+        current = view.superview
+    }
+    return nil
+}
+
 /// Lightweight O(1) global touch & trigger-button anchor tracker.
 /// Records the exact tapped button/icon frame & control view so 1:1 `morph.ts` menu open/close animations
 /// grow visibly out of the real "..." button or 3D Touch icon and collapse cleanly back into it with ZERO ghosts.
@@ -53,7 +70,7 @@ final class LGTouchAnchorTracker {
             steps += 1
         }
         lastSourceRectInWindow = bestRect
-        if let leaf = touch.view, let (bar, pill) = LGButtonFlexBehavior.source(for: leaf) {
+        if let leaf = touch.view, let (bar, pill) = lgMenuSource(for: leaf) {
             lastSourceRectInWindow = pill.convert(pill.bounds, to: window)
             lastTriggerButton = bar
         } else {
@@ -198,7 +215,7 @@ final class LGMenuMorphAnimator: NSObject {
             let info = LGTouchAnchorTracker.shared.recentSourceInfo(convertedTo: host)
             origin = info?.rect ?? CGRect(x: bounds.maxX - 40, y: bounds.minY - 4, width: 38, height: 38)
             if let trigger = info?.button, !trigger.isDescendant(of: container), !container.isDescendant(of: trigger),
-               let (button, pill) = LGButtonFlexBehavior.source(for: trigger),
+               let (button, pill) = lgMenuSource(for: trigger),
                let frame = sourceRect(pill, in: host), frame.intersects(bounds.insetBy(dx: -140, dy: -180)) {
                 origin = frame
                 sourceFace = button
