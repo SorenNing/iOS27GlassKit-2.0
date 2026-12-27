@@ -47,6 +47,27 @@ static UIImage *I27TBTabSnapshotIconView(UIView *view, CGFloat scale);
 static UIImage *I27TBTabExtractImageFromSubtree(UIView *root, CGFloat maxSlotWidth, CGFloat scale, BOOL allowSnapshot);
 static NSArray<UIView *> *I27TBValidatedControls(UIView *bar, NSMutableArray<UIView *> *controls, NSUInteger count);
 static BOOL I27TBIsBaseBar(UIView *bar);
+
+static NSArray<UIView *> *I27TBValidatedControls(UITabBar *bar, NSMutableArray<UIView *> *controls, NSUInteger count) {
+    if (controls.count != count) return nil;
+    [controls sortUsingComparator:^NSComparisonResult(UIView *a, UIView *b) {
+        CGFloat ax = [a convertPoint:CGPointMake(CGRectGetMidX(a.bounds), CGRectGetMidY(a.bounds)) toView:bar].x;
+        CGFloat bx = [b convertPoint:CGPointMake(CGRectGetMidX(b.bounds), CGRectGetMidY(b.bounds)) toView:bar].x;
+        return ax < bx ? NSOrderedAscending : (ax > bx ? NSOrderedDescending : NSOrderedSame);
+    }];
+    if (bar.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft) {
+        controls = [[controls.reverseObjectEnumerator allObjects] mutableCopy];
+    }
+    CGFloat last = NAN;
+    for (UIView *control in controls) {
+        CGRect frame = [control convertRect:control.bounds toView:bar];
+        CGFloat center = CGRectGetMidX(frame);
+        if (!isfinite(center) || frame.size.width < 20 || !CGRectContainsPoint(bar.bounds, CGPointMake(center, CGRectGetMidY(frame))) || (isfinite(last) && fabs(last-center) < 15)) return nil;
+        last = center;
+    }
+    return controls;
+}
+
 static NSInteger I27TBFindWatchedLayerIndex(CALayer *layer);
 static BOOL I27TBIsWatchedLayerPtrFast(void *ptr);
 static void I27TBRemoveWatchedSlot(NSUInteger idx);
@@ -1791,54 +1812,7 @@ static NSArray<UIView *> *I27TBQQTabControls(UITabBar *bar, NSInteger expectedCo
     return I27TBValidatedControls(bar, buttons, count);
 }
 
-void I27TBSystemTabNote(NSString *reason, UIView *bar) {
-    static NSMutableDictionary<NSString *, NSNumber *> *counts;
-    static dispatch_queue_t logQueue;
-    static dispatch_once_t queueOnce;
-    if (!NSThread.isMainThread) return;
-    if (!counts) counts = [NSMutableDictionary dictionary];
-    NSString *key = [NSString stringWithFormat:@"%@/%@", reason, bar ? NSStringFromClass(object_getClass(bar)) : @"process"];
-    NSInteger count = [counts[key] integerValue];
-    if (count >= 8) return;
-    counts[key] = @(count + 1);
-    UITabBar *tb = [bar isKindOfClass:UITabBar.class] ? (UITabBar *)bar : nil;
-    NSString *line = [NSString stringWithFormat:@"%@ %@ bars=%lu selected=%@ view=%.0fx%.0f\n", [NSDate date], key, (unsigned long)tb.items.count, tb.selectedItem ? @"yes" : @"no", bar.bounds.size.width, bar.bounds.size.height];
-    NSString *path = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Caches/TheseusSystemTabs.log"];
-    dispatch_once(&queueOnce, ^{
-        dispatch_queue_attr_t attr = dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0);
-        logQueue = dispatch_queue_create("com.ning.ios27anims.tabbar.log", attr);
-    });
-    dispatch_async(logQueue, ^{
-        @autoreleasepool {
-            NSFileManager *fm = NSFileManager.defaultManager;
-            [fm createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
-            if (![fm fileExistsAtPath:path]) [fm createFileAtPath:path contents:nil attributes:nil];
-            NSFileHandle *fd = [NSFileHandle fileHandleForWritingAtPath:path];
-            @try { [fd seekToEndOfFile]; [fd writeData:[line dataUsingEncoding:NSUTF8StringEncoding]]; } @catch (NSException *e) { (void)e; }
-            [fd closeFile];
-        }
-    });
-}
-
-static NSArray<UIView *> *I27TBValidatedControls(UIView *bar, NSMutableArray<UIView *> *controls, NSUInteger count) {
-    if (controls.count != count) return nil;
-    [controls sortUsingComparator:^NSComparisonResult(UIView *a, UIView *b) {
-        CGFloat ax = [a convertPoint:CGPointMake(CGRectGetMidX(a.bounds), CGRectGetMidY(a.bounds)) toView:bar].x;
-        CGFloat bx = [b convertPoint:CGPointMake(CGRectGetMidX(b.bounds), CGRectGetMidY(b.bounds)) toView:bar].x;
-        return ax < bx ? NSOrderedAscending : (ax > bx ? NSOrderedDescending : NSOrderedSame);
-    }];
-    if (bar.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft) {
-        controls = [[controls.reverseObjectEnumerator allObjects] mutableCopy];
-    }
-    CGFloat last = NAN;
-    for (UIView *control in controls) {
-        CGRect frame = [control convertRect:control.bounds toView:bar];
-        CGFloat center = CGRectGetMidX(frame);
-        if (!isfinite(center) || frame.size.width < 20 || !CGRectContainsPoint(bar.bounds, CGPointMake(center, CGRectGetMidY(frame))) || (isfinite(last) && fabs(last-center) < 15)) return nil;
-        last = center;
-    }
-    return controls;
-}
+void I27TBSystemTabNote(NSString *reason, UIView *bar) { (void)reason; (void)bar; }
 
 NSArray<UIView *> *I27TBSystemTabControls(UIView *bar, NSInteger expectedCount) {
     if (!bar || !bar.window) return nil;

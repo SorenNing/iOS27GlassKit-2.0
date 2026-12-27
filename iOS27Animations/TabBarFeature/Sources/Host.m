@@ -47,6 +47,27 @@ static UIImage *NGTabSnapshotIconView(UIView *view, CGFloat scale);
 static UIImage *NGTabExtractImageFromSubtree(UIView *root, CGFloat maxSlotWidth, CGFloat scale, BOOL allowSnapshot);
 static NSArray<UIView *> *NGValidatedControls(UIView *bar, NSMutableArray<UIView *> *controls, NSUInteger count);
 static BOOL NGIsBaseBar(UIView *bar);
+
+static NSArray<UIView *> *NGValidatedControls(UITabBar *bar, NSMutableArray<UIView *> *controls, NSUInteger count) {
+    if (controls.count != count) return nil;
+    [controls sortUsingComparator:^NSComparisonResult(UIView *a, UIView *b) {
+        CGFloat ax = [a convertPoint:CGPointMake(CGRectGetMidX(a.bounds), CGRectGetMidY(a.bounds)) toView:bar].x;
+        CGFloat bx = [b convertPoint:CGPointMake(CGRectGetMidX(b.bounds), CGRectGetMidY(b.bounds)) toView:bar].x;
+        return ax < bx ? NSOrderedAscending : (ax > bx ? NSOrderedDescending : NSOrderedSame);
+    }];
+    if (bar.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft) {
+        controls = [[controls.reverseObjectEnumerator allObjects] mutableCopy];
+    }
+    CGFloat last = NAN;
+    for (UIView *control in controls) {
+        CGRect frame = [control convertRect:control.bounds toView:bar];
+        CGFloat center = CGRectGetMidX(frame);
+        if (!isfinite(center) || frame.size.width < 20 || !CGRectContainsPoint(bar.bounds, CGPointMake(center, CGRectGetMidY(frame))) || (isfinite(last) && fabs(last-center) < 15)) return nil;
+        last = center;
+    }
+    return controls;
+}
+
 static NSInteger NGFindWatchedLayerIndex(CALayer *layer);
 static BOOL NGIsWatchedLayerPtrFast(void *ptr);
 static void NGRemoveWatchedSlot(NSUInteger idx);
