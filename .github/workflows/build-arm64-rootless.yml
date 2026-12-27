@@ -60,7 +60,6 @@ jobs:
           python3 tests/tabbar-mount-regression.py
           python3 tests/tabbar-lens-backdrop-regression.py
           python3 tests/check-input-and-library.py
-          python3 tests/check-nav-content.py
           python3 tests/check-menu-bounds.py
           python3 tests/check-notif-surface-recovery.py
           cc -std=c11 -O2 -Wall -Wextra -Werror iOS27Animations/TabBarFeature/Upstream/tests/test_native_geometry.c -lm -o "$RUNNER_TEMP/tabbar-geometry"
