@@ -16,7 +16,7 @@ for row in rows:
     elif 'key' in row or 'plist' in row or 'action' in row:
         groups[-1].append(row.get('key') or row.get('plist') or row.get('action'))
 
-assert len(groups) == 1 and 'BannerAnimation' in groups[0] and 'GlassEditMenu' not in str(groups[0]) and 'SystemGlass' not in str(groups[0]), groups
+assert len(groups) == 1 and 'BannerAnimation' in groups[0] and 'GlassEditMenuEnabled' in groups[0] and 'SystemGlass' not in str(groups[0]), groups
 
 for title, plist in (('隐藏底栏冗余按钮', 'TabBarHiddenTabs'), ('3D玻璃设置', 'Glass3D'), ('弹窗玻璃设置', 'PopupGlass'), ('通知横幅动画设置', 'BannerAnimation'), ('通知液态玻璃设置', 'NotificationGlass')):
     assert any(x.get('label') == title and x.get('plist') == plist for x in rows), (title, plist)

@@ -70,6 +70,18 @@
 		</dict>
 		<dict>
 			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>启用液态桌面</string>
+			<key>key</key>
+			<string>LiquidDesktopEnabled</string>
+			<key>defaults</key>
+			<string>com.ning.ios2627anims</string>
+			<key>default</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>cell</key>
 			<string>PSStaticTextCell</string>
 			<key>label</key>
 			<string>玻璃材质</string>
@@ -123,6 +135,20 @@
 				<string>浅色</string>
 				<string>深色</string>
 			</array>
+			<key>PostNotification</key>
+			<string>com.ning.ios2627anims/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>启用液态底栏</string>
+			<key>key</key>
+			<string>TabBarEnabled</string>
+			<key>defaults</key>
+			<string>com.ning.ios2627anims</string>
+			<key>default</key>
+			<false/>
 			<key>PostNotification</key>
 			<string>com.ning.ios2627anims/changed</string>
 		</dict>
@@ -226,6 +252,18 @@
 		</dict>
 		<dict>
 			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>启用3D玻璃</string>
+			<key>key</key>
+			<string>Glass3DEnabled</string>
+			<key>defaults</key>
+			<string>com.ning.ios2627anims</string>
+			<key>default</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>cell</key>
 			<string>PSLinkCell</string>
 			<key>detail</key>
 			<string>I27Glass3DPage</string>
@@ -293,6 +331,18 @@
 			</array>
 			<key>PostNotification</key>
 			<string>com.ning.ios2627anims/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>启用弹窗玻璃</string>
+			<key>key</key>
+			<string>PopupGlassEnabled</string>
+			<key>defaults</key>
+			<string>com.ning.ios2627anims</string>
+			<key>default</key>
+			<false/>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -366,6 +416,32 @@
 		</dict>
 		<dict>
 			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>启用玻璃编辑菜单</string>
+			<key>key</key>
+			<string>GlassEditMenuEnabled</string>
+			<key>defaults</key>
+			<string>com.ning.ios2627anims</string>
+			<key>default</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>启用通知横幅动画</string>
+			<key>key</key>
+			<string>BannerAnimationEnabled</string>
+			<key>defaults</key>
+			<string>com.ning.ios2627anims</string>
+			<key>default</key>
+			<false/>
+			<key>PostNotification</key>
+			<string>com.ning.ios2627anims/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
 			<string>PSLinkCell</string>
 			<key>detail</key>
 			<string>CG27PageController</string>
@@ -433,6 +509,18 @@
 			</array>
 			<key>PostNotification</key>
 			<string>com.ning.ios2627anims/changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>启用通知液态玻璃</string>
+			<key>key</key>
+			<string>NotificationGlassEnabled</string>
+			<key>defaults</key>
+			<string>com.ning.ios2627anims</string>
+			<key>default</key>
+			<false/>
 		</dict>
 		<dict>
 			<key>cell</key>

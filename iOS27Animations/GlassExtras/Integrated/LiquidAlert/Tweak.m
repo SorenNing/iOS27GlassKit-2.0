@@ -1616,9 +1616,11 @@ static void LATraceRoute(LAPresentation *state, UIAlertController *alert, LAConf
     state.lastReason=reason;
     state.lastBackdropClass=backdropClass;
     if (backdropClass) {
+        os_log_with_type(LADesktopLogger(),OS_LOG_TYPE_DEFAULT,
             "id=%lu class=%{public}s style=%ld route=%{public}s reason=%{public}s backdrop=%{public}s",
             state.traceID,object_getClassName(alert),(long)alert.preferredStyle,route,reason,backdropClass);
     } else {
+        os_log_with_type(LADesktopLogger(),OS_LOG_TYPE_DEFAULT,
             "id=%lu class=%{public}s style=%ld route=%{public}s reason=%{public}s",
             state.traceID,object_getClassName(alert),(long)alert.preferredStyle,route,reason);
     }
@@ -1988,6 +1990,7 @@ __attribute__((constructor)) static void LiquidAlertInit(void) {
                 class_replaceMethod(alert,sel,(IMP)LAContentChanged,method_getTypeEncoding(m));
             }
             if (gDesktop && LAGetConfig().desktopDiagnostics) {
+                os_log_with_type(LADesktopLogger(),OS_LOG_TYPE_DEFAULT,"hooks-ready");
                 LARecordDesktopRoute(@"hooks-ready");
             }
         });

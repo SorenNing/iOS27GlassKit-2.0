@@ -44,23 +44,30 @@ main['items'] = [
     grp('iOS27GlassKit'),
 
     *mat_app('LGDesktopMaterialMode', 'LGDesktopAppearanceMode', 1),
+    sw('启用液态桌面', 'LiquidDesktopEnabled', False, False),
 
     *mat_app('LGTabBarMaterialMode', 'LGTabBarAppearanceMode', 0),
+    sw('启用液态底栏', 'TabBarEnabled', False, True),
     sw('启用独立搜索', 'TabBarStandaloneSearchEnabled', True, True),
     sw('底栏自适应宽度', 'TabBarAdaptiveWidthEnabled', False, True),
     lnk('隐藏底栏冗余按钮', 'CG27PageController', 'TabBarHiddenTabs'),
 
     *mat_app('LGGlass3DMaterialMode', 'LGGlass3DAppearanceMode', 0),
+    sw('启用3D玻璃', 'Glass3DEnabled', False, False),
     lnk('3D玻璃设置', 'I27Glass3DPage', 'Glass3D'),
 
     *mat_app('LGPopupMaterialMode', 'LGPopupAppearanceMode', 0),
+    sw('启用弹窗玻璃', 'PopupGlassEnabled', False, False),
     lnk('弹窗玻璃设置', 'I27PopupGlassPage', 'PopupGlass'),
 
     *mat_app('LGEditMenuMaterialMode', 'LGEditMenuAppearanceMode', 0),
+    sw('启用玻璃编辑菜单', 'GlassEditMenuEnabled', False, False),
+    sw('启用通知横幅动画', 'BannerAnimationEnabled', False, True),
     lnk('通知横幅动画设置', 'CG27PageController', 'BannerAnimation'),
 
 
     *mat_app('LGNotificationMaterialMode', 'LGNotificationAppearanceMode', 0),
+    sw('启用通知液态玻璃', 'NotificationGlassEnabled', False, False),
     lnk('通知液态玻璃设置', 'I27NotificationGlassPage', 'NotificationGlass'),
 
     sw('启用液态开关', 'LGSwitchEnabled', False, True),

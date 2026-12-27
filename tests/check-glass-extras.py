@@ -14,8 +14,8 @@ for repo, count, pin, src, dest, page in [
     rec = manifest[repo]
     original = g/'Upstream'/repo
     assert rec['commit']==pin and len(rec['files'])==count
-    assert rec['files']=={p.relative_to(original).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in original.rglob('*') if p.is_file()},repo
+    assert {p.relative_to(original).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in original.rglob('*') if p.is_file()}==rec['files'],repo
     copies = g/'Integrated'/dest
     expected = {p.name:p.read_bytes() for p in (original/src).iterdir()}
     if dest == 'Liquid3D':
@@ -29,9 +29,7 @@ for repo, count, pin, src, dest, page in [
         expected['LiquidAlertGlassView.m'] = (copies / 'LiquidAlertGlassView.m').read_bytes()
         expected['Tweak.m'] = expected['Tweak.m'].replace(
             b'    else if (sel==@selector(traitCollectionDidChange:)) original=gTraitsChanged;\n    ((void(*)(id,SEL,id))original)(alert,sel,value);\n    LAQueueRefresh(alert);',
-            b'    else if (sel==@selector(traitCollectionDidChange:)) original=gTraitsChanged;\n    ((void(*)(id,SEL,id))original)(alert,sel,value);\n    if (sel==@selector(traitCollectionDidChange:)) {\n        LAPresentation *state=objc_getAssociatedObject(alert,&kPresentation);\n        if (state.active && !state.closing && !state.updating) {\n            LAApplyPresentation(alert,YES);\n            return;\n        }\n    }\n    LAQueueRefresh(alert);',
-            1,
-        )
+            b'    else if (sel==@selector(traitCollectionDidChange:)) original=gTraitsChanged;\n    ((void(*)(id,SEL,id))original)(alert,sel,value);\n    if (sel==@selector(traitCollectionDidChange:)) {\n        LAPresentation *state=objc_getAssociatedObject(alert,&kPresentation);\n        if (state.active && !state.closing && !state.updating) {\n            LAApplyPresentation(alert,YES);\n            return;\n        }\n    }\n    LAQueueRefresh(alert);', 1)
     assert {p.name:p.read_bytes() for p in copies.iterdir()}==expected, dest
     for p in copies.iterdir():
         if p.suffix not in ('.m','.mm','.swift'): continue
