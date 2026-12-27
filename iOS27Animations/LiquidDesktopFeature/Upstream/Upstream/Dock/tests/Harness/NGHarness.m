@@ -20,6 +20,7 @@
     id payload = evidence ?: @{};
     if (![NSJSONSerialization isValidJSONObject:@[payload]]) payload = [payload description];
     [_checks addObject:@{@"id": name, @"passed": @(success), @"evidence": payload}];
+    NSLog(@"[NGRegression] %@ %@ %@", success ? @"PASS" : @"FAIL", name, payload);
 }
 - (void)capture:(UIView *)view name:(NSString *)name {
     [view layoutIfNeeded]; [CATransaction flush];
@@ -49,6 +50,7 @@
             @"PNG snapshots need visual inspection; shader execution and original rendering backends are asserted separately."]};
     NSData *json = [NSJSONSerialization dataWithJSONObject:report options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys error:nil];
     [json writeToFile:[_output stringByAppendingPathComponent:@"report.json"] atomically:YES];
+    NSLog(@"[NGRegression] COMPLETE failures=%lu report=%@/report.json", (unsigned long)_failures, _output);
 }
 @end
 
