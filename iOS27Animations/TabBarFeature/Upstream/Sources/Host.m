@@ -509,7 +509,53 @@ static NSArray<UIView *> *NGQQTabControls(UITabBar *bar, NSInteger expectedCount
     return NGValidatedControls(bar, buttons, count);
 }
 
-void NGSystemTabNote(NSString *reason, UIView *bar) { (void)reason; (void)bar; }
+void NGSystemTabNote(NSString *reason, UITabBar *bar) {
+    static NSMutableDictionary<NSString *, NSNumber *> *counts;
+    static dispatch_queue_t logQueue;
+    static dispatch_once_t queueOnce;
+    if (!NSThread.isMainThread) return;
+    if (!counts) counts = [NSMutableDictionary dictionary];
+    NSString *key = [NSString stringWithFormat:@"%@/%@", reason, bar ? NSStringFromClass(object_getClass(bar)) : @"process"];
+    NSInteger count = [counts[key] integerValue];
+    if (count >= 8) return;
+    counts[key] = @(count + 1);
+    NSString *line = [NSString stringWithFormat:@"%@ %@ bars=%lu selected=%@ view=%.0fx%.0f\n", [NSDate date], key, (unsigned long)bar.items.count, bar.selectedItem ? @"yes" : @"no", bar.bounds.size.width, bar.bounds.size.height];
+    NSString *path = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Caches/TheseusSystemTabs.log"];
+    dispatch_once(&queueOnce, ^{
+        dispatch_queue_attr_t attr = dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0);
+        logQueue = dispatch_queue_create("com.ning.ios27anims.tabbar.log", attr);
+    });
+    dispatch_async(logQueue, ^{
+        @autoreleasepool {
+            NSFileManager *fm = NSFileManager.defaultManager;
+            [fm createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+            if (![fm fileExistsAtPath:path]) [fm createFileAtPath:path contents:nil attributes:nil];
+            NSFileHandle *fd = [NSFileHandle fileHandleForWritingAtPath:path];
+            @try { [fd seekToEndOfFile]; [fd writeData:[line dataUsingEncoding:NSUTF8StringEncoding]]; } @catch (NSException *e) { (void)e; }
+            [fd closeFile];
+        }
+    });
+}
+
+static NSArray<UIView *> *NGValidatedControls(UITabBar *bar, NSMutableArray<UIView *> *controls, NSUInteger count) {
+    if (controls.count != count) return nil;
+    [controls sortUsingComparator:^NSComparisonResult(UIView *a, UIView *b) {
+        CGFloat ax = [a convertPoint:CGPointMake(CGRectGetMidX(a.bounds), CGRectGetMidY(a.bounds)) toView:bar].x;
+        CGFloat bx = [b convertPoint:CGPointMake(CGRectGetMidX(b.bounds), CGRectGetMidY(b.bounds)) toView:bar].x;
+        return ax < bx ? NSOrderedAscending : (ax > bx ? NSOrderedDescending : NSOrderedSame);
+    }];
+    if (bar.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft) {
+        controls = [[controls.reverseObjectEnumerator allObjects] mutableCopy];
+    }
+    CGFloat last = NAN;
+    for (UIView *control in controls) {
+        CGRect frame = [control convertRect:control.bounds toView:bar];
+        CGFloat center = CGRectGetMidX(frame);
+        if (!isfinite(center) || frame.size.width < 20 || !CGRectContainsPoint(bar.bounds, CGPointMake(center, CGRectGetMidY(frame))) || (isfinite(last) && fabs(last-center) < 15)) return nil;
+        last = center;
+    }
+    return controls;
+}
 
 NSArray<UIView *> *NGSystemTabControls(UITabBar *bar, NSInteger expectedCount) {
     if (expectedCount < 2 || expectedCount > 5 || !bar.window) return nil;
