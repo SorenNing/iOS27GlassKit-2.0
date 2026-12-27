@@ -546,6 +546,7 @@ static void LF27RecordException(NSString *stage, NSException *e) {
     NSArray<NSString *> *stack = e.callStackSymbols;
     NSArray<NSString *> *top = stack.count > 6 ? [stack subarrayWithRange:NSMakeRange(0, 6)] : (stack ?: @[]);
     LF27WriteDiag(stage ?: @"exception", msg, @{@"stack": top});
+    NSLog(@"[LF27] Caught exception at %@: %@", stage, msg);
 }
 
 static id LF27MakeIdentifier(void) {
@@ -2297,6 +2298,7 @@ static id LF27ApertureController(void) {
     self.persistenceTimer = nil;
     if (!_lastOn.dirty) return;
     if (LF27WriteSavedState(_lastOn.value)) _lastOn.didSave();
+    else NSLog(@"[LF27] Plugin last-on preferences sync failed; retained dirty snapshot");
 }
 
 - (void)flushTorchStateAsync {
@@ -2382,6 +2384,7 @@ static id LF27ApertureController(void) {
                 [hw addObserver:self forKeyPath:@"flashlightLevel" options:0 context:&gHardwareKVO];
                 self.observingHardware = YES;
             } @catch (NSException *exception) {
+                NSLog(@"[LF27] Hardware KVO unavailable: %@; setter and SBUI observer remain active", exception.name);
             }
         }
     }
@@ -2415,12 +2418,14 @@ static id LF27ApertureController(void) {
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ [weakSelf start]; });
             } else {
                 LF27WriteDiag(@"start-failed", why, @{@"retries": @(self.retries)});
+                NSLog(@"[LF27] Integration deferred until user action: %@", why);
             }
             return;
         }
         hookError = nil;
         if (!LF27InstallHooks(&hookError)) {
             LF27WriteDiag(@"hooks-failed", hookError ?: @"hook installation failed", nil);
+            NSLog(@"[LF27] Integration disabled: %@", hookError);
             return;
         }
         self.started = YES;
@@ -2633,6 +2638,7 @@ static id LF27ApertureController(void) {
                 NSString *reason = panel.failureReason.localizedDescription
                     ?: (!leading ? @"leading CA provider nil" : @"SBUISystemApertureContentProvider ABI mismatch");
                 LF27WriteDiag(@"panel-create-failed", reason, nil);
+                NSLog(@"[LF27] Native panel/CA provider refused; preserving stock activity: %@", reason);
                 [self restoreStockActivityIfNeeded];
             }
         }

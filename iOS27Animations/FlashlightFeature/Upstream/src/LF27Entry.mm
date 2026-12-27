@@ -117,6 +117,7 @@ __attribute__((constructor)) static void LF27Start(void) {
             NSBundle *bundle = LF27FindResources(&dylibPath);
             if (!bundle) {
                 LF27WriteEntryDiag(@"bundle-missing", dylibPath, nil, @"LiquidFlashlight27.bundle not found");
+                NSLog(@"[LiquidFlashlight27] resource bundle missing (dylib=%@); system flashlight left intact", dylibPath);
                 return;
             }
             LF27InstallIntegration(bundle);
