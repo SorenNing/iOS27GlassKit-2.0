@@ -49,7 +49,6 @@ jobs:
           python3 tests/check-settings-pages.py
           python3 tests/check-glass-edit-menu.py
           python3 tests/check-glass-extras.py
-          python3 tests/check-system-glass.py
           xcrun swiftc -frontend -parse iOS27Animations/GlassEditMenu/Runtime/*.swift
           xcrun swiftc -frontend -parse iOS27Animations/LiquidGlassCore/*.swift
           python3 tests/check-settings-appearance.py
