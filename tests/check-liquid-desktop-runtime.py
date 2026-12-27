@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Validate the code staged into the merged package (pure desktop only)."""
+import importlib.util
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FEATURE = ROOT / 'iOS27Animations' / 'LiquidDesktopFeature'
+spec = importlib.util.spec_from_file_location('desktop_build', FEATURE / 'build.py')
+build = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(build)
+_, shaders = build.check()
+assert set(shaders) == {'unified'}
+assert b'lgBackboardGlassFragment' in shaders['unified'] and b'lgBlurPyramidFragment' in shaders['unified']
+release = build.performance_sources()
+profile = build.performance_sources(profile=True)
+assert release.keys() == profile.keys()
+for name, text in release.items():
+    assert 'I27LD_PROFILE_SCOPE' not in text, name
+    assert 'gf-frontend-state.json' not in text, name
+    assert 'GFRenderDiagnostic(' not in text and 'GFReserveRenderDiagnostic(' not in text, name
+assert 'gf-frontend-state.json' in profile['I27LD_GFFolder.mm']
+assert 'GFRenderDiagnostic(' in profile['GFBackboardRender.mm']
+assert 'addCompletedHandler:' not in release['GFBackboardRender.mm']
+assert 'addCompletedHandler:' not in release['GFTheseusClearRenderer.mm']
+assert 'struct FolderThreadState' in release['GFTheseusClearRenderer.mm']
+assert 'I27LDDockIsGuardedPtr' in release['I27LD_NGDock.mm']
+assert 'I27LDDockQueueRefresh' in release['I27LD_NGDockTweak.m']
+assert 'I27LDIsNotifView' not in release['I27LD_GFFolder.mm']
+assert 'CSQuickActionsButton' not in release['I27LD_GFFolder.mm']
+assert 'I27LDSyncLargeFolderTint' in release['I27LD_GFFolder.mm']
+assert 'isReplaceableBg' in release['I27LD_GFFolder.mm']
+assert 'gI27LDOwnBgSwap' in release['I27LD_GFFolder.mm']
+assert 'uniformPodZoom' not in release['GFTheseusClearRenderer.h']
+for configuration in (release, profile):
+    assert 'const bool podClip = pod && sx <= 1.01f * geomScale && sy <= 1.01f * geomScale;' in configuration['GFTheseusClearRenderer.h']
+    assert 'w + 0.5f < gw * geomScale' in configuration['GFTheseusClearRenderer.h']
+    assert 'outParams->glassRim.w = -0.22f;' in configuration['GFTheseusClearRenderer.mm']
+    generated_folder = configuration['I27LD_GFFolder.mm']
+    assert 'binding.isLibraryPod ? @YES : @NO' in generated_folder
+    assert 'disablesOccludedBackdropBlurs' in generated_folder
+    assert 'I27LDHideSparkNode' in generated_folder and 'SBFolderIconBackgroundView' in generated_folder
+    assert 'live.needsConfigSync = YES;' in generated_folder and 'GFRefresh(icon);' in generated_folder
+    assert 'material == lifecycle.ownedSmallBackdropView;' in generated_folder
+    assert 'CGRectEqualToRect(currentBg.frame, view.bounds)' in generated_folder
+assert 'LGBackboardRenderClear' in (FEATURE / 'LGDesktopDockRenderer.mm').read_text()
+assert 'LGBackboardRenderClear' in (FEATURE / 'LGDesktopFolderRenderer.mm').read_text()
+assert 'LGBackboardRenderClear' in (ROOT / 'iOS27Animations/NotificationGlass/backboard/GFTheseusClearRenderer.mm').read_text()
+
+folder = release['I27LD_GFFolder.mm']
+assert folder.index('static void I27LDFolderQueueRefresh(BOOL reload);') < folder.index('static void I27LDFolderQueueRefresh(BOOL reload) {')
+assert 'if (!state && !GFEnabled()) return;' in folder
+assert 'if (!wasEnabled && GFEnabled()) I27LDFolderScanWindows();' in folder
+assert 'requests.fetch_or(reload ? 3u : 1u' in folder and 'requests.exchange(0,' in folder
+dock = release['I27LD_NGDock.mm']
+assert 'if (gNGHasCachedReadyState) {' in dock
+assert 'if (!binding && !objc_getAssociatedObject(dock, &kI27LDSeenDockKey)) {' in dock
+print('PASS: pure desktop Dock/Folder routing, refresh, and diagnostics')

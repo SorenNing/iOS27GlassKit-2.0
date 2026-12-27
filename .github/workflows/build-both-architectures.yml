@@ -1,0 +1,25 @@
+name: iOS27GlassKit 2.0 arm64 + arm64e
+on:
+  workflow_dispatch:
+    inputs:
+      intel_runner:
+        description: 'Use macOS 15 Intel instead of macos-latest'
+        type: boolean
+        default: false
+      profile_app_library:
+        description: 'Emit App Library Instruments signposts (diagnostic only)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  rootless-arm64:
+    uses: ./.github/workflows/build-arm64-rootless.yml
+    with:
+      intel_runner: ${{ inputs.intel_runner }}
+      profile_app_library: ${{ inputs.profile_app_library }}
+  roothide-arm64e:
+    uses: ./.github/workflows/build-roothide.yml
+    with:
+      intel_runner: ${{ inputs.intel_runner }}
+      profile_app_library: ${{ inputs.profile_app_library }}
