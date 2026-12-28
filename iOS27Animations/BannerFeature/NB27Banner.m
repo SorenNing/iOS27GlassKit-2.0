@@ -843,7 +843,6 @@ static void NB27Install(void) {
  NB27Hook(destination,@"userInteractionWillBeginForBannerForPresentable:",(IMP)NB27Interaction,(IMP *)&NB27OriginalInteraction,&interactionDone,1);
  NB27Hook(destination,@"notificationViewControllerWillBeginUserInteraction:",(IMP)NB27ViewInteraction,(IMP *)&NB27OriginalViewInteraction,&viewInteractionDone,1);
  NB27Hook(destination,@"longLookWillPresentForNotificationViewController:",(IMP)NB27LongLook,(IMP *)&NB27OriginalLongLook,&longLookDone,1);
- static BOOL reported=NO;
  NB27HooksComplete=animateDone&&layerDone&&willDone&&didDone&&interactionDone&&viewInteractionDone&&longLookDone&&
   NB27BannerTransitionDurationDone&&NB27DismissTimerDone&&NB27StartTimerWithDelayDone;
 }
