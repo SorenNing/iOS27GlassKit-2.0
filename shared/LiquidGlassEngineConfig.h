@@ -56,7 +56,7 @@ static inline BOOL I27LGIsManagedKey(NSString *key) {
         || [key isEqualToString:I27LGFingerGlowKey]
         || [key isEqualToString:I27LGSwitchEnabledKey]
         || [key isEqualToString:I27LGSliderEnabledKey]
-        || [key isEqualToString:I27LGSegmentedEnabledKey]
+        || [key isEqualToString:I27LGSegmentedEnabledKey];
 }
 
 static inline BOOL I27LGPublishSavedPreference(NSError **error) {
